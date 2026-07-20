@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Breeze Airways × Salesforce Marketing Cloud — Point of View</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap');
+
+    :root {
+      --navy:      #0A1628;
+      --navy-mid:  #0F1F3D;
+      --teal:      #00B4C5;
+      --teal-lt:   #00CDD9;
+      --teal-dim:  rgba(0,180,197,0.12);
+      --sky:       #E8F5F8;
+      --white:     #F9FBFC;
+      --coral:     #FF5C3A;
+      --body-text: #2C3E50;
+      --muted:     #5B6878;
+      --border:    rgba(0,180,197,0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--white);
+      color: var(--body-text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ─── UTILITY ─────────────────────────────────── */
+    .display  { font-family: 'Cormorant Garamond', serif; }
+    .mono     { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+
+    .eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .divider {
+      width: 36px;
+      height: 2px;
+      background: var(--teal);
+      margin: 26px 0;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* ─── NAV ─────────────────────────────────────── */
+    nav {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 52px;
+      background: rgba(10,22,40,0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(0,180,197,0.14);
+      transition: border-color 0.3s;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--teal);
+      border: 1px solid var(--teal);
+      padding: 3px 8px;
+      border-radius: 2px;
+    }
+
+    .nav-btn {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--navy);
+      background: var(--teal);
+      padding: 10px 26px;
+      border-radius: 3px;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+    .nav-btn:hover { background: var(--teal-lt); }
+
+    /* ─── HERO ────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 52px 88px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 55% at 100% 0%, rgba(0,180,197,0.11) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 5% 100%, rgba(0,100,130,0.07) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    .hero-paths {
+      position: absolute;
+      inset: 0;
+      opacity: 0.12;
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; }
+
+    .hero-h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(54px, 7.5vw, 100px);
+      font-weight: 300;
+      line-height: 0.97;
+      color: var(--white);
+      letter-spacing: -0.025em;
+      max-width: 860px;
+    }
+
+    .hero-h1 em { font-style: italic; color: var(--teal); }
+
+    .hero-sub {
+      margin-top: 28px;
+      font-size: 18px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: rgba(249,251,252,0.6);
+      max-width: 500px;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 40px;
+      margin-top: 52px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item { display: flex; flex-direction: column; gap: 4px; }
+
+    .meta-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(0,180,197,0.6);
+    }
+
+    .meta-val {
+      font-size: 13px;
+      font-weight: 300;
+      color: rgba(249,251,252,0.8);
+    }
+
+    /* ─── STATS ───────────────────────────────────── */
+    .stats {
+      background: var(--navy-mid);
+      padding: 72px 52px;
+      border-top: 1px solid rgba(0,180,197,0.1);
+    }
+
+    .stats-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .stat-cell {
+      padding: 44px 36px;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(0,180,197,0.1);
+      border-radius: 4px;
+    }
+
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 68px;
+      font-weight: 300;
+      color: var(--teal);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .stat-desc {
+      margin-top: 14px;
+      font-size: 15px;
+      font-weight: 300;
+      color: rgba(249,251,252,0.7);
+      line-height: 1.55;
+    }
+
+    .stat-src {
+      margin-top: 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: rgba(0,180,197,0.4);
+    }
+
+    /* ─── GENERIC SECTION WRAPPER ─────────────────── */
+    .section { padding: 96px 52px; }
+
+    .sec-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .sec-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4.5vw, 60px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+
+    .sec-title em { font-style: italic; color: var(--teal); }
+
+    .sec-title.light { color: var(--white); }
+
+    .sec-body {
+      font-size: 17px;
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--body-text);
+      max-width: 640px;
+    }
+
+    /* ─── THE MOMENT (2-col) ──────────────────────── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px;
+      align-items: center;
+    }
+
+    .callout-card {
+      background: var(--sky);
+      border-radius: 8px;
+      padding: 48px 44px;
+    }
+
+    .callout-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--navy);
+    }
+
+    .callout-note {
+      margin-top: 18px;
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .dot-list {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .dot-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--body-text);
+      line-height: 1.45;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--teal);
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 5px;
+    }
+
+    /* ─── OPPORTUNITY LIST ────────────────────────── */
+    .opp-section { background: var(--sky); }
+
+    .opp-list { list-style: none; margin-top: 40px; }
+
+    .opp-item {
+      display: flex;
+      gap: 28px;
+      padding: 30px 0;
+      border-bottom: 1px solid rgba(0,180,197,0.18);
+    }
+
+    .opp-item:first-child { border-top: 1px solid rgba(0,180,197,0.18); }
+
+    .opp-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      background: rgba(0,180,197,0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .opp-head {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--navy);
+      margin-bottom: 7px;
+    }
+
+    .opp-body {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--body-text);
+      line-height: 1.65;
+    }
+
+    /* ─── JOURNEY MAP (SIGNATURE ELEMENT) ────────── */
+    .journey-section {
+      background: var(--navy);
+      padding: 96px 52px 112px;
+      overflow: hidden;
+    }
+
+    .journey-intro {
+      max-width: 1100px;
+      margin: 0 auto 68px;
+    }
+
+    .journey-sub {
+      margin-top: 20px;
+      font-size: 16px;
+      font-weight: 300;
+      color: rgba(249,251,252,0.6);
+      max-width: 520px;
+      line-height: 1.65;
+    }
+
+    .journey-map {
+      max-width: 1160px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* The arc SVG sits above the dots row */
+    .arc-wrap {
+      position: absolute;
+      top: 0;
+      left: 7%;
+      right: 7%;
+      height: 64px;
+      pointer-events: none;
+    }
+
+    .stages {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0;
+      padding-top: 72px; /* space for arc */
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .stage-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--teal);
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 0 0 5px rgba(0,180,197,0.18);
+      flex-shrink: 0;
+    }
+
+    .stage-dot.final {
+      background: var(--coral);
+      box-shadow: 0 0 0 5px rgba(255,92,58,0.18);
+    }
+
+    .stage-name {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .stage-name.final { color: var(--coral); }
+
+    .caps {
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .cap {
+      background: rgba(0,180,197,0.07);
+      border: 1px solid rgba(0,180,197,0.17);
+      border-radius: 4px;
+      padding: 8px 9px;
+      font-size: 11.5px;
+      color: rgba(249,251,252,0.75);
+      text-align: center;
+      line-height: 1.3;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .cap:hover {
+      background: rgba(0,180,197,0.14);
+      border-color: rgba(0,180,197,0.38);
+    }
+
+    .cap.hi {
+      background: rgba(0,180,197,0.16);
+      border-color: rgba(0,180,197,0.5);
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    .cap.hi-coral {
+      background: rgba(255,92,58,0.12);
+      border-color: rgba(255,92,58,0.4);
+      color: var(--white);
+      font-weight: 500;
+    }
+
+    /* ─── USE CASES ───────────────────────────────── */
+    .uc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 56px;
+    }
+
+    .uc-card {
+      background: var(--sky);
+      border-radius: 4px;
+      padding: 48px 40px;
+    }
+
+    .uc-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--teal);
+      background: rgba(0,180,197,0.1);
+      padding: 4px 10px;
+      border-radius: 2px;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+
+    .uc-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--navy);
+      margin-bottom: 14px;
+    }
+
+    .uc-body {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--body-text);
+      line-height: 1.65;
+    }
+
+    .uc-outcome {
+      margin-top: 24px;
+      padding: 14px 18px;
+      background: var(--white);
+      border-left: 3px solid var(--teal);
+      border-radius: 0 4px 4px 0;
+    }
+
+    .oc-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+
+    .oc-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--navy);
+    }
+
+    /* ─── THE FIT ─────────────────────────────────── */
+    .fit-section { background: var(--sky); }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 56px;
+    }
+
+    .pillar {
+      background: var(--white);
+      border: 1px solid rgba(0,180,197,0.12);
+      border-radius: 6px;
+      padding: 40px 32px;
+    }
+
+    .pillar-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 52px;
+      font-weight: 300;
+      color: rgba(0,180,197,0.25);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .pillar-head {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .pillar-body {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--body-text);
+      line-height: 1.65;
+    }
+
+    /* ─── CTA ─────────────────────────────────────── */
+    .cta-section {
+      background: var(--navy);
+      padding: 120px 52px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 65% 65% at 50% 50%, rgba(0,180,197,0.07) 0%, transparent 68%);
+      pointer-events: none;
+    }
+
+    .cta-inner {
+      position: relative;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .cta-h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px, 5.5vw, 72px);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      margin-bottom: 22px;
+    }
+
+    .cta-h2 em { font-style: italic; color: var(--teal); }
+
+    .cta-sub {
+      font-size: 17px;
+      font-weight: 300;
+      color: rgba(249,251,252,0.6);
+      line-height: 1.65;
+      margin-bottom: 48px;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      font-size: 15px;
+      font-weight: 500;
+      color: white;
+      background: var(--coral);
+      padding: 18px 52px;
+      border-radius: 4px;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .cta-btn:hover {
+      background: #ff7357;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(255,92,58,0.32);
+    }
+
+    .cta-footnote {
+      margin-top: 20px;
+      font-size: 13px;
+      color: rgba(249,251,252,0.35);
+    }
+
+    /* ─── FOOTER ──────────────────────────────────── */
+    footer {
+      background: #060D18;
+      padding: 28px 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(0,180,197,0.07);
+    }
+
+    .footer-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      color: rgba(249,251,252,0.35);
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: rgba(249,251,252,0.22);
+    }
+
+    /* ─── RESPONSIVE ──────────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .hero { padding: 0 24px 68px; }
+      .section { padding: 72px 24px; }
+      .stats { padding: 56px 24px; }
+      .journey-section { padding: 72px 24px 88px; }
+      .cta-section { padding: 88px 24px; }
+      footer { padding: 24px; flex-direction: column; gap: 10px; text-align: center; }
+
+      .stats-grid { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; gap: 40px; }
+      .uc-grid { grid-template-columns: 1fr; }
+      .pillars { grid-template-columns: 1fr; }
+
+      .stages {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 28px;
+        padding-top: 16px;
+      }
+      .arc-wrap { display: none; }
+    }
+
+    @media (max-width: 540px) {
+      .hero-h1 { font-size: 46px; }
+      .hero-meta { gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ──────────────────────────────────────────── -->
+<nav id="nav">
+  <div class="nav-brand">
+    <span class="nav-logo">Breeze Airways</span>
+    <span class="nav-pill">Point of View</span>
+  </div>
+  <a href="#workshop" class="nav-btn">Book the Workshop</a>
+</nav>
+
+
+<!-- ── HERO ─────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+
+  <!-- Dashed flight paths in background -->
+  <svg class="hero-paths" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-80 720 Q 380 140 840 320 Q 1080 420 1560 110" stroke="#00B4C5" stroke-width="1.2" stroke-dasharray="7 9" fill="none" opacity="0.7"/>
+    <path d="M-80 820 Q 280 280 700 460 Q 980 580 1560 280" stroke="#00B4C5" stroke-width="0.6" stroke-dasharray="5 11" fill="none" opacity="0.45"/>
+    <path d="M60 900 Q 560 360 940 560 Q 1160 660 1560 400" stroke="#00B4C5" stroke-width="0.5" stroke-dasharray="4 13" fill="none" opacity="0.28"/>
+    <!-- small plane along primary path -->
+    <g transform="translate(760, 300) rotate(-22)">
+      <path d="M0,-9 L13,2 L0,0.5 L-13,2 Z" fill="#00B4C5" opacity="0.85"/>
+      <path d="M0,-1.5 L5,5 L0,3.5 L-5,5 Z" fill="#00B4C5" opacity="0.55"/>
+    </g>
+  </svg>
+
+  <div class="hero-content">
+    <span class="eyebrow">Salesforce Marketing Cloud — Strategic Point of View</span>
+    <h1 class="hero-h1 display">
+      Every nonstop<br>deserves a<br><em>next flight.</em>
+    </h1>
+    <p class="hero-sub">Breeze is building something real — an AI-native airline growing faster than almost any carrier in recent history. Here's how Salesforce Marketing Cloud gives that growth the infrastructure it needs to last.</p>
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-label">Prepared for</span>
+        <span class="meta-val">Breeze Airways Marketing Leadership</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Topic</span>
+        <span class="meta-val">Salesforce Marketing Cloud Strategy</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Objective</span>
+        <span class="meta-val">Workshop Discovery</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── STATS ─────────────────────────────────────────── -->
+<section class="stats">
+  <div class="stats-grid">
+    <div class="stat-cell fade-in">
+      <div class="stat-num display">1/mo.</div>
+      <p class="stat-desc">New aircraft and new route added roughly every month — a growth pace that demands customer infrastructure to match operational expansion.</p>
+      <p class="stat-src">Breeze Airways Network, 2026</p>
+    </div>
+    <div class="stat-cell fade-in">
+      <div class="stat-num display">$0</div>
+      <p class="stat-desc">Revenue captured from a customer who creates a Nice Points account, appears in the loyalty dashboard — and then never receives a single email from Breeze.</p>
+      <p class="stat-src">Field Observation, June 2026</p>
+    </div>
+    <div class="stat-cell fade-in">
+      <div class="stat-num display">6 mo.</div>
+      <p class="stat-desc">Nice Points has been live for six months. Every member who enrolled on day one hasn't received a single email. That's the size of the customer engagement gap that SFMC's lifecycle infrastructure closes.</p>
+      <p class="stat-src">Field Observation, June 2026</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── THE MOMENT ────────────────────────────────────── -->
+<section class="section">
+  <div class="sec-inner two-col fade-in">
+    <div>
+      <span class="eyebrow">The Moment</span>
+      <h2 class="sec-title display">A window that won't<br>stay open forever</h2>
+      <div class="divider"></div>
+      <p class="sec-body">Breeze is one of the most interesting growth stories in commercial aviation right now. A new airplane and a new route added roughly every month. A loyalty program launched in January. An AI-native stack built on Claude and Snowflake that has moved faster than almost any comparable carrier. David Neeleman has done this before, and the team knows exactly what they're building toward.</p>
+      <p class="sec-body" style="margin-top:18px;">The question isn't whether the foundation is working — it is. The question is whether it scales to what comes next: hundreds of thousands of loyalty members who've enrolled but haven't been engaged, customer data that needs enterprise-grade protection, and campaigns that need guardrails. The infrastructure layer around the AI is what transforms a fast-moving startup into a brand its customers can't stop flying.</p>
+    </div>
+    <div class="callout-card">
+      <span class="eyebrow" style="color: var(--teal);">The Breeze Advantage</span>
+      <p class="callout-quote">"We're not trying to be the biggest airline. We're trying to be the nicest."</p>
+      <p class="callout-note">Breeze's AI-native stack — Claude for campaigns and intelligence, Snowflake for data, a proprietary booking engine — is genuinely innovative. What it needs now is the enterprise layer that protects it, scales it, and activates the customer relationships it's already capturing.</p>
+      <div class="dot-list">
+        <div class="dot-item"><div class="dot"></div><span>New aircraft and route added roughly every month</span></div>
+        <div class="dot-item"><div class="dot"></div><span>Nice Points loyalty program launched January 2026</span></div>
+        <div class="dot-item"><div class="dot"></div><span>AI-native infrastructure built on Claude + Snowflake</span></div>
+        <div class="dot-item"><div class="dot"></div><span>Growing at a pace most carriers take years to reach</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── OPPORTUNITY ───────────────────────────────────── -->
+<section class="section opp-section">
+  <div class="sec-inner">
+    <span class="eyebrow fade-in">The Gap</span>
+    <h2 class="sec-title display fade-in">Where the <em>fastest-growing</em><br>airline has work to do</h2>
+    <div class="divider fade-in"></div>
+    <ul class="opp-list">
+
+      <li class="opp-item fade-in">
+        <div class="opp-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00B4C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div>
+          <p class="opp-head">Customers who sign up and hear nothing</p>
+          <p class="opp-body">Someone visits Breeze.com, creates a Nice Points account, and their name appears in the loyalty dashboard immediately. Then nothing — no welcome email, no brand introduction, no confirmation that their relationship with Breeze has begun. The data capture works. The trigger to start a conversation doesn't fire. SFMC's journey infrastructure closes this gap automatically: the moment a customer opts in, the relationship begins.</p>
+        </div>
+      </li>
+
+      <li class="opp-item fade-in">
+        <div class="opp-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00B4C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div>
+          <p class="opp-head">Campaigns without guardrails to catch the mistakes that matter</p>
+          <p class="opp-body">Sending tens of thousands of emails that weren't supposed to go out is an infrastructure failure, not a human one. Without a centralized campaign management layer, every deployment is a manual process — and every manual process has a failure mode. Beyond the customer experience damage, there are real CAN-SPAM and deliverability consequences: a single complaint spike can get a sender blocked. Rebuilding that reputation takes months, not days.</p>
+        </div>
+      </li>
+
+      <li class="opp-item fade-in">
+        <div class="opp-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00B4C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </div>
+        <div>
+          <p class="opp-head">Customer data that deserves better protection</p>
+          <p class="opp-body">When PII — names, travel history, loyalty data, and payment information — flows through AI tools without enterprise-grade data governance, the exposure isn't theoretical. Snowflake is a solid foundation. What sits between that data and the tools that touch it determines whether a security question becomes a controlled answer or a compliance incident. Data Cloud provides exactly that governance layer — without disrupting the AI workflows already in place.</p>
+        </div>
+      </li>
+
+      <li class="opp-item fade-in">
+        <div class="opp-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00B4C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="opp-head">A loyalty program launched in January with no lifecycle behind it yet</p>
+          <p class="opp-body">Nice Points enrolled members six months ago. Most of those members haven't been onboarded, haven't been told what their points are worth, and haven't been given a reason to take a second flight. There's no re-engagement flow for travelers who haven't booked since they signed up, no milestone trigger as members approach their first redemption, no lifecycle at all. The loyalty infrastructure exists. The activation layer that makes it work doesn't.</p>
+        </div>
+      </li>
+
+    </ul>
+  </div>
+</section>
+
+
+<!-- ── JOURNEY MAP (SIGNATURE ELEMENT) ──────────────── -->
+<section class="journey-section">
+  <div class="journey-intro fade-in">
+    <span class="eyebrow">The Platform</span>
+    <h2 class="sec-title display light">Salesforce Marketing Cloud<br>mapped to the <em>Breeze passenger lifecycle</em></h2>
+    <div class="divider"></div>
+    <p class="journey-sub">Every stage of the passenger lifecycle is an opportunity to deepen the customer relationship. Here's how SFMC capabilities connect to each moment that matters — from first discovery to earned loyalty — working alongside the Claude and Snowflake infrastructure Breeze has already built.</p>
+  </div>
+
+  <div class="journey-map fade-in">
+    <!-- Flight arc -->
+    <svg class="arc-wrap" viewBox="0 0 1000 64" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M 0 60 Q 250 4 500 6 Q 750 4 1000 60" stroke="#00B4C5" stroke-width="1.5" stroke-dasharray="7 5" opacity="0.5"/>
+      <!-- plane at apex -->
+      <g transform="translate(500, 5) rotate(0)">
+        <path d="M0,-7 L11,2 L0,0.5 L-11,2 Z" fill="#00B4C5" opacity="0.9"/>
+        <path d="M0,-1 L4.5,4.5 L0,3 L-4.5,4.5 Z" fill="#00B4C5" opacity="0.6"/>
+      </g>
+    </svg>
+
+    <div class="stages">
+
+      <div class="stage">
+        <div class="stage-dot"></div>
+        <p class="stage-name">Discover</p>
+        <div class="caps">
+          <div class="cap hi">Data Cloud Ad Audiences</div>
+          <div class="cap">Audience Activation</div>
+          <div class="cap">Route Launch Campaigns</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-dot"></div>
+        <p class="stage-name">Consider</p>
+        <div class="caps">
+          <div class="cap hi">Personalization</div>
+          <div class="cap">Email Studio</div>
+          <div class="cap">Abandonment Journeys</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-dot"></div>
+        <p class="stage-name">Book</p>
+        <div class="caps">
+          <div class="cap hi">Journey Builder</div>
+          <div class="cap">BreezeFirst Upsell</div>
+          <div class="cap">Ancillary Sequences</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-dot"></div>
+        <p class="stage-name">Pre-Flight</p>
+        <div class="caps">
+          <div class="cap hi">Mobile Studio</div>
+          <div class="cap">Push Notifications</div>
+          <div class="cap">Day-of Personalisation</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-dot"></div>
+        <p class="stage-name">Post-Flight</p>
+        <div class="caps">
+          <div class="cap hi">Intelligence</div>
+          <div class="cap">Survey Journeys</div>
+          <div class="cap">Advocacy Programs</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-dot final"></div>
+        <p class="stage-name final">Loyal</p>
+        <div class="caps">
+          <div class="cap hi-coral">Nice Points Lifecycle</div>
+          <div class="cap">VIP Recognition</div>
+          <div class="cap">Re-engagement Flows</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ── USE CASES ─────────────────────────────────────── -->
+<section class="section">
+  <div class="sec-inner">
+    <span class="eyebrow fade-in">Use Cases</span>
+    <h2 class="sec-title display fade-in">Four places to create<br><em>momentum quickly</em></h2>
+    <div class="divider fade-in"></div>
+
+    <div class="uc-grid">
+
+      <div class="uc-card fade-in">
+        <span class="uc-tag">Data Cloud + Governance</span>
+        <h3 class="uc-title display">The data foundation that scales with Breeze</h3>
+        <p class="uc-body">A structured audit of current data flows — what customer PII touches which tools, where access controls are thin, and how Snowflake connects with SFMC to create a governed, audit-ready customer data layer. The outcome: a data posture that doesn't require a reactive scramble when investors, regulators, or the press ask the question.</p>
+        <div class="uc-outcome">
+          <p class="oc-label">Expected Outcome</p>
+          <p class="oc-text">Enterprise data governance that scales with every new route and every new customer</p>
+        </div>
+      </div>
+
+      <div class="uc-card fade-in">
+        <span class="uc-tag">Journey Builder</span>
+        <h3 class="uc-title display">The first-impression sequence Breeze isn't sending</h3>
+        <p class="uc-body">A triggered welcome journey activated the moment a customer creates an account or books their first flight — delivering a brand introduction, a Nice Points primer, and an early nudge toward the next booking. The communication that turns a silent signup into the start of an actual customer relationship.</p>
+        <div class="uc-outcome">
+          <p class="oc-label">Expected Outcome</p>
+          <p class="oc-text">30–40% lift in early repeat booking rate among new accounts</p>
+        </div>
+      </div>
+
+      <div class="uc-card fade-in">
+        <span class="uc-tag">Email Studio + Deliverability</span>
+        <h3 class="uc-title display">Campaign infrastructure that makes rogue sends impossible</h3>
+        <p class="uc-body">Replacing ad-hoc campaign execution with a governed deployment layer: list hygiene, suppression logic, unsubscribe management, and sender reputation monitoring. The kind of infrastructure that prevents unauthorized sends technically — and that protects Breeze's ability to reach customers reliably as the list scales with every new route and every new market.</p>
+        <div class="uc-outcome">
+          <p class="oc-label">Expected Outcome</p>
+          <p class="oc-text">98%+ deliverability and zero compliance incidents</p>
+        </div>
+      </div>
+
+      <div class="uc-card fade-in">
+        <span class="uc-tag">Nice Points Lifecycle</span>
+        <h3 class="uc-title display">Activating the loyalty program that launched in January</h3>
+        <p class="uc-body">Nice Points has members. It doesn't yet have a lifecycle. A journey program — member onboarding, milestone recognition, re-engagement for travelers who haven't booked since they enrolled, and a first-redemption nudge — that turns a points balance from a number on a dashboard into a reason to choose Breeze for the next trip.</p>
+        <div class="uc-outcome">
+          <p class="oc-label">Expected Outcome</p>
+          <p class="oc-text">18–22% lift in repeat booking rate among Nice Points members</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ── THE FIT ────────────────────────────────────────── -->
+<section class="section fit-section">
+  <div class="sec-inner">
+    <span class="eyebrow fade-in">The Fit</span>
+    <h2 class="sec-title display fade-in">Why our teams belong<br><em>in the same room</em></h2>
+    <div class="divider fade-in"></div>
+    <p class="sec-body fade-in">We don't come to every airline with the same playbook. We come with a point of view specific to where Breeze is today, where it's heading, and what Salesforce Marketing Cloud can uniquely enable in that context.</p>
+
+    <div class="pillars">
+
+      <div class="pillar fade-in">
+        <div class="pillar-num display">01</div>
+        <p class="pillar-head">Airline-specific SFMC expertise</p>
+        <p class="pillar-body">We understand the data model that makes airline personalization work — PNR integration, loyalty tier logic, ancillary attribution, and the real-time triggers that make the difference between useful communication and noise.</p>
+      </div>
+
+      <div class="pillar fade-in">
+        <div class="pillar-num display">02</div>
+        <p class="pillar-head">Strategy before implementation</p>
+        <p class="pillar-body">We don't arrive to configure a platform. We arrive to help you decide what to build, in what order, and why — so every dollar of SFMC investment connects directly to a measurable commercial outcome for Breeze.</p>
+      </div>
+
+      <div class="pillar fade-in">
+        <div class="pillar-num display">03</div>
+        <p class="pillar-head">Built to complement what you've already built</p>
+        <p class="pillar-body">Breeze's Claude and Snowflake stack is genuinely innovative — we're not here to replace it. We're here to add the enterprise layer around it: the governance, the campaign infrastructure, the compliance guardrails, and the loyalty activation that lets the AI work do more, safely, at the scale Breeze's growth demands.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ── CTA ────────────────────────────────────────────── -->
+<section class="cta-section" id="workshop">
+  <div class="cta-glow" aria-hidden="true"></div>
+  <div class="cta-inner">
+    <span class="eyebrow" style="justify-content:center; display:block;">Next Step</span>
+    <h2 class="cta-h2 display">Let's find out if<br>this is a <em>real fit.</em></h2>
+    <p class="cta-sub">A 90-minute working session with your marketing team and ours. No slides, no pitching — just a structured conversation about where Salesforce Marketing Cloud creates the most leverage for Breeze, and what a roadmap to get there could look like.</p>
+    <a href="mailto:hello@youragency.com?subject=Breeze%20Airways%20%C3%97%20SFMC%20Workshop" class="cta-btn">Book the Workshop →</a>
+    <p class="cta-footnote">Or reply directly to the person who shared this with you</p>
+  </div>
+</section>
+
+
+<!-- ── FOOTER ─────────────────────────────────────────── -->
+<footer>
+  <span class="footer-name display">A Point of View for Breeze Airways</span>
+  <span class="footer-note">Salesforce Marketing Cloud Strategy · Confidential</span>
+</footer>
+
+
+<script>
+  // Scroll fade-in
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        // stagger siblings
+        const siblings = Array.from(entry.target.parentElement?.children || []);
+        const i = siblings.indexOf(entry.target);
+        setTimeout(() => entry.target.classList.add('visible'), i * 75);
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+  // Nav border on scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.borderBottomColor = window.scrollY > 50
+      ? 'rgba(0,180,197,0.28)'
+      : 'rgba(0,180,197,0.14)';
+  }, { passive: true });
+</script>
+
+</body>
+</html>
